@@ -1,0 +1,57 @@
+import cv2
+import numpy as np
+
+img = cv2.imread("h4.jpg")
+
+b, g, r = cv2.split(img)
+
+def auto_color(channel):
+    low = np.percentile(channel, 1)
+    high = np.percentile(channel, 99)
+
+    channel = np.clip(channel, low, high)
+    channel = (channel - low) * 255.0 / (high - low)
+    return channel.astype(np.uint8)
+
+b = auto_color(b)
+g = auto_color(g)
+r = auto_color(r)
+
+balanced = cv2.merge([b, g, r])
+
+lab = cv2.cvtColor(balanced, cv2.COLOR_BGR2LAB)
+l, a, b2 = cv2.split(lab)
+
+clahe = cv2.createCLAHE(clipLimit=3.0, tileGridSize=(8,8))
+l = clahe.apply(l)
+
+final = cv2.merge([l, a, b2])
+final = cv2.cvtColor(final, cv2.COLOR_LAB2BGR)
+
+cv2.imwrite("h4_canbangmau_manh.jpg", final)
+
+cv2.imshow("Original", img)
+cv2.imshow("Balanced Strong", final)
+cv2.waitKey(0)
+cv2.destroyAllWindows()
+import cv2
+import numpy as np
+
+img = cv2.imread("h4.jpg")
+
+lab = cv2.cvtColor(img, cv2.COLOR_BGR2LAB)
+
+l, a, b = cv2.split(lab)
+
+l_eq = cv2.equalizeHist(l)
+
+lab_eq = cv2.merge([l_eq, a, b])
+
+result = cv2.cvtColor(lab_eq, cv2.COLOR_LAB2BGR)
+
+cv2.imwrite("h4_histogram.jpg", result)
+
+cv2.imshow("Original", img)
+cv2.imshow("Histogram Balanced", result)
+cv2.waitKey(0)
+cv2.destroyAllWindows()

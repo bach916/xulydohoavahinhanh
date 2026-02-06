@@ -1,0 +1,49 @@
+import cv2
+import matplotlib.pyplot as plt
+import numpy as np
+
+# ==== 1. Đọc ảnh ====
+img = cv2.imread("h4.jpg")   # đổi tên file ảnh cho đúng
+if img is None:
+    print("Không tìm thấy ảnh")
+    exit()
+
+# ==== 2. Chuyển sang ảnh xám ====
+gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+
+# ==== 3. Cân bằng histogram ====
+equalized = cv2.equalizeHist(gray)
+
+# ==== 4. Tính histogram ====
+hist_gray = cv2.calcHist([gray],[0],None,[256],[0,256])
+hist_equalized = cv2.calcHist([equalized],[0],None,[256],[0,256])
+
+# ==== 5. Hiển thị trong 1 cửa sổ ====
+plt.figure(figsize=(12,8))
+
+# Ảnh gốc
+plt.subplot(2,2,1)
+plt.title("Ảnh gốc")
+plt.imshow(cv2.cvtColor(img, cv2.COLOR_BGR2RGB))
+plt.axis("off")
+
+# Ảnh sau cân bằng
+plt.subplot(2,2,2)
+plt.title("Ảnh sau cân bằng")
+plt.imshow(equalized, cmap="gray")
+plt.axis("off")
+
+# Histogram ảnh gốc (xám)
+plt.subplot(2,2,3)
+plt.title("Histogram ảnh gốc")
+plt.plot(hist_gray)
+plt.xlim([0,256])
+
+# Histogram sau cân bằng
+plt.subplot(2,2,4)
+plt.title("Histogram sau cân bằng")
+plt.plot(hist_equalized)
+plt.xlim([0,256])
+
+plt.tight_layout()
+plt.show()
